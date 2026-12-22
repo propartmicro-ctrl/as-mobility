@@ -567,9 +567,9 @@ const X={
 const XK=Object.keys(X);
 
 /* ---- routines: ordered lists, trimmed to the time and to what the person can do ---- */
-const SP={run:'Course',ride:'Vélo',swim:'Natation',lift:'Musculation',hybrid:'Hyrox'};
-const PRE={run:['raise','swf','swl','lunr','wall','car','fold','squat'],ride:['cat','car','lunr','bridge','swf','squat','side'],swim:['arms','slide','band','side','cat','thor','lunr','squat'],lift:['cat','squat','wall','lunr','slide','bridge','arms','wgs'],hybrid:['raise','lunr','squat','swf','arms','wgs','wall','bridge']};
-const POST={run:['calf','quad','hipf','hamb','hamc','fig4','sole','toes','child','legs'],ride:['hipf','quad','fig4','cobra','pec','neck','hamb','hamc','child','legs'],swim:['lat','pec','cross','child','thor','neck','cobra','butt','legs'],lift:['hipf','pec','lat','quad','fig4','cross','hamb','hamc','child','legs'],hybrid:['calf','quad','hipf','fig4','lat','pec','child','hamb','hamc','legs']};
+const SP={run:'Course',ride:'Vélo',swim:'Natation',lift:'Musculation',hybrid:'Hyrox',cross:'Cross training'};
+const PRE={run:['raise','swf','swl','lunr','wall','car','fold','squat'],ride:['cat','car','lunr','bridge','swf','squat','side'],swim:['arms','slide','band','side','cat','thor','lunr','squat'],lift:['cat','squat','wall','lunr','slide','bridge','arms','wgs'],hybrid:['raise','lunr','squat','swf','arms','wgs','wall','bridge'],cross:['cat','squat','wall','lunr','arms','slide','wgs','bridge']};
+const POST={run:['calf','quad','hipf','hamb','hamc','fig4','sole','toes','child','legs'],ride:['hipf','quad','fig4','cobra','pec','neck','hamb','hamc','child','legs'],swim:['lat','pec','cross','child','thor','neck','cobra','butt','legs'],lift:['hipf','pec','lat','quad','fig4','cross','hamb','hamc','child','legs'],hybrid:['calf','quad','hipf','fig4','lat','pec','child','hamb','hamc','legs'],cross:['hipf','quad','lat','pec','fig4','calf','child','hamb','hamc','legs']};
 const ZX={ch:['wall','calf','sole','raise','rcalf','toes','squat','dog'],ja:['swf','hamb','quad','hamc','fold','rquad','dog','wgs'],ha:['car','hipf','fig4','wiper','frog','butt','squat','bridge','wgs','lunr'],do:['cat','thor','child','cobra','rback','side','wgs','slide'],ep:['slide','pec','lat','band','thor','cross','arms','child'],nu:['nod','neck','pec','cat','thor','slide']};
 const LIFE={
  wake:{t:'Réveil en douceur',d:'Sortir du lit sans grincer',l:['cat','child','wiper','squat','side','arms','fold','lunr'],m:[5,10]},
@@ -596,7 +596,7 @@ const postR=(p,sp,min=10)=>R('post-'+sp,'Retour au calme · '+SP[sp].toLowerCase
 const zoneR=(p,z,min=10)=>R('zone-'+z,ZN[z],min,order(fill(p,ZX[z],min,{hold:60})),'Pour gagner en amplitude, compte surtout la régularité : plusieurs minutes par zone, plusieurs fois par semaine, pendant des semaines.');
 const lifeR=(p,k,min)=>R(k,LIFE[k].t,min,LIFE[k].g&&!(p.gear||[]).includes(LIFE[k].g)?[]:fill(p,LIFE[k].l,min,{hold:k==='night'?60:45}),LIFE[k].d+'.');
 /* what each sport loads the most */
-const LOAD={run:{ch:3,ja:2,ha:2},ride:{ha:3,do:2,nu:2,ja:1},swim:{ep:3,do:2,nu:1},lift:{ha:2,ep:2,do:1,ch:1},hybrid:{ha:2,ch:2,ep:1,ja:1}};
+const LOAD={run:{ch:3,ja:2,ha:2},ride:{ha:3,do:2,nu:2,ja:1},swim:{ep:3,do:2,nu:1},lift:{ha:2,ep:2,do:1,ch:1},hybrid:{ha:2,ch:2,ep:1,ja:1},cross:{ep:2,ha:2,ch:1,do:1}};
 /* routine of the day. c = {scores:{zone:0-100}, want:[zones], load:[[sport,daysAgo]], mins:{zone:minutes this week}, seed, soft:reason} */
 function rankZ(c){const s={};ZK.forEach((z,i)=>{const t=(c.scores||{})[z];s[z]=(t!=null?(75-t)/12:0)+((c.want||[]).includes(z)?3:0)-Math.min(4,((c.mins||{})[z]||0)/4)+((i*7+(c.seed||0)*5)%6)/10-(z==='nu'?1:0)});
  (c.load||[]).forEach(([sp,d])=>Object.entries(LOAD[sp]||{}).forEach(([z,v])=>s[z]+=v*(d?.5:.8)));return ZK.slice().sort((a,b)=>s[b]-s[a])}
@@ -716,7 +716,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad2(s%60)};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1];
 const ico=(d,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I={run:'<circle cx="15" cy="4.5" r="2"/><path d="M5 21l4-5 1-4 4 3v6M10 12l2-5 4 3 3 0M12 7 8 8l-2 3"/>',ride:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l4 8M14 5h3"/>',swim:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M6 12l5-5 4 4"/><circle cx="18" cy="8" r="2"/>',lift:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',hybrid:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',zone:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',day:'<path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.5 6.5l1.4 1.4M16.1 16.1l1.4 1.4M6.5 17.5l1.4-1.4M16.1 7.9l1.4-1.4"/><circle cx="12" cy="12" r="3.5"/>',night:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>',desk:'<path d="M3 5h18v10H3zM9 20h6M12 15v5"/>',roll:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M16 8v8"/>',one:'<path d="M12 5v14M5 12h14"/>'};
+const I={run:'<circle cx="15" cy="4.5" r="2"/><path d="M5 21l4-5 1-4 4 3v6M10 12l2-5 4 3 3 0M12 7 8 8l-2 3"/>',ride:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l4 8M14 5h3"/>',swim:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M6 12l5-5 4 4"/><circle cx="18" cy="8" r="2"/>',lift:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',hybrid:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',cross:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',zone:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',day:'<path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.5 6.5l1.4 1.4M16.1 16.1l1.4 1.4M6.5 17.5l1.4-1.4M16.1 7.9l1.4-1.4"/><circle cx="12" cy="12" r="3.5"/>',night:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>',desk:'<path d="M3 5h18v10H3zM9 20h6M12 15v5"/>',roll:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 8v8M16 8v8"/>',one:'<path d="M12 5v14M5 12h14"/>'};
 const KI=k=>/^(pre|post)-/.test(k)?k.split('-')[1]:/^zone-/.test(k)?'zone':k==='wake'?'day':I[k]?k:'day';
 
 /* ---------- state ---------- */
@@ -751,7 +751,7 @@ const boss=()=>{const by={};allEv().forEach(e=>{const k=monday(String(e.day).sli
  Object.keys(by).filter(k=>k<cur).sort().forEach(k=>{if(by[k]>=Math.min(2400,Math.round(1200*(1+.1*b))))b++});const max=Math.min(2400,Math.round(1200*(1+.1*b)));
  return{name:AS_BOSSES[Math.round(pd(cur).getTime()/6048e5)%6],max,hp:Math.max(0,max-(by[cur]||0))}};
 const totXP=()=>allEv().reduce((a,e)=>a+(+e.xp||0),0);
-const ring=(lv,size)=>{const by={};allEv().forEach(e=>by[e.app]=(by[e.app]||0)+(+e.xp||0));const col={run:'#ff3b5c',lift:'#2546ff',ride:'#ff6b2c',swim:'#0091c2',multi:'#1ea7ff',hybrid:'#f2a900',mobility:'#ff9ec0',other:'#8a94a6'};
+const ring=(lv,size)=>{const by={};allEv().forEach(e=>by[e.app]=(by[e.app]||0)+(+e.xp||0));const col={run:'#ff3b5c',lift:'#2546ff',ride:'#ff6b2c',swim:'#0091c2',multi:'#1ea7ff',hybrid:'#f2a900',mobility:'#ff9ec0',cross:'#7c4dff',other:'#8a94a6'};
  const segs=Object.entries(by).filter(x=>x[1]>0),tot=segs.reduce((a,s)=>a+s[1],0)||1,r=36,c=2*Math.PI*r;let o=0,arcs='';
  segs.forEach(([k,v])=>{const l=Math.max(0,c*v/tot-(segs.length>1?3:0));arcs+=`<circle cx="42" cy="42" r="${r}" fill="none" stroke="${col[k]||'#8a94a6'}" stroke-width="10" stroke-dasharray="${l.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-o).toFixed(1)}" transform="rotate(-90 42 42)"/>`;o+=c*v/tot});
  return `<svg width="${size}" height="${size}" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#2a2d36" stroke-width="10"/>${arcs}<text x="42" y="53" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="30" fill="#fff">${lv}</text></svg>`};
@@ -771,7 +771,7 @@ const ctx=()=>{const t=today();return{scores:zoneSc(S.tests),want:cfg().want,loa
 let DAY=null;/* the routine of the day stays the same until something changes */
 const dayOf=()=>{const c=ctx(),m=+cfg().min||10,k=JSON.stringify([c.scores,c.want,c.load,c.seed,c.soft,m,who(),S.log.filter(r=>r.date<today()).length]);if(!DAY||DAY.key!==k){DAY={key:k,r:dayR(who(),{...c,mins:(()=>{const o={},m0=monday(today());S.log.filter(r=>r.date>=m0&&r.date<today()).forEach(r=>Object.entries(r.zs||{}).forEach(([z,s])=>o[z]=(o[z]||0)+s/60));return o})()},m)};
   const Z=DAY.r.zs||[],sc=c.scores,why=[],weak=Z.filter(z=>sc[z]!=null&&sc[z]<55),want=Z.filter(z=>c.want.includes(z)&&!weak.includes(z)),y=c.load.filter(l=>Z.some(z=>(LOAD[l[0]]||{})[z]));
-  if(weak.length)why.push('ton bilan montre une raideur ('+list(weak.map(z=>ZN[z].toLowerCase()))+')');if(want.length)why.push('tu veux progresser là ('+list(want.map(z=>ZN[z].toLowerCase()))+')');if(y.length)why.push(list(y.map(l=>({run:'course',ride:'vélo',swim:'natation',lift:'musculation',hybrid:'Hyrox'})[l[0]]+(l[1]?' hier':' aujourd’hui'))));
+  if(weak.length)why.push('ton bilan montre une raideur ('+list(weak.map(z=>ZN[z].toLowerCase()))+')');if(want.length)why.push('tu veux progresser là ('+list(want.map(z=>ZN[z].toLowerCase()))+')');if(y.length)why.push(list(y.map(l=>({run:'course',ride:'vélo',swim:'natation',lift:'musculation',hybrid:'Hyrox',cross:'cross training'})[l[0]]+(l[1]?' hier':' aujourd’hui'))));
   DAY.r.why='Ciblée sur : '+list(Z.map(z=>ZN[z].toLowerCase()))+'.'+(why.length?' Pourquoi : '+why.join(' ; ')+'.':'')+(c.soft==='race'?' Ta course approche : reste doux, rien de nouveau.':c.soft==='big'?' Grosse séance demain : reste doux, sans chercher ta limite.':'')}return DAY.r};
 const doneR=k=>S.log.find(r=>r.date===today()&&r.k===k);
 
