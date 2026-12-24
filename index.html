@@ -1201,14 +1201,14 @@ function bgR(){if(L)return;const a=document.activeElement;if($('ask')&&$('ask').
 function render(){const lv=lvOf(totXP());$('ring').innerHTML=ring(lv,30);$('lvT').textContent='Niv. '+lv;$('pill').setAttribute('aria-label','Niveau AS '+lv+', ouvrir AS Coaching');
  const ask=!S.cfg&&VIEW==='today';document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.v===VIEW)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  $('main').innerHTML=nb(ask?vAsk():VIEW==='lib'?vLib():VIEW==='ex'?vEx():VIEW==='test'?vTest():VIEW==='set'?vSet():vToday());ASHR.paint();FIGS.start();
- const f=$('ask');if(f){f.oninput=()=>f.dataset.t=1;f.onsubmit=e=>{e.preventDefault();const r=readF(f);if(typeof r==='string'){$('aerr').textContent=r;return}S.cfg=r;save();go('today');toast('Ta routine du jour est prête')}}
+ const f=$('ask');if(f){f.oninput=()=>f.dataset.t=1;f.onsubmit=e=>{e.preventDefault();const r=readF(f);if(typeof r==='string'){$('aerr').textContent=r;return}S.cfg=r;save();AS_USE('plan');go('today');toast('Ta routine du jour est prête')}}
  if($('prefs'))$('prefs').onchange=()=>{const r=readF($('prefs'));if(typeof r==='string'){$('perr').textContent=r;toast(r);return}$('perr').textContent='';S.cfg=r;save();toast('Tes routines sont ajustées')}}
 const go=v=>{VIEW=v;render();scrollTo(0,0)};
 const dlg=h=>{const d=$('dlg');d.innerHTML=nb(h);if(!d.open)d.showModal();d.scrollTop=0;FIGS.start();return d},shut=()=>{if($('dlg').open)$('dlg').close()};
 let SHOWN=null;$('dlg').addEventListener('close',()=>{if(!$('dlg').open)SHOWN=null});
 const seeUI=r=>{if(!r)return;dlg(rCard(r,{open:1}).replace('class="card"','class="card" style="padding:0;margin:0"')+'<button class="b2 full" id="sx" style="margin-top:12px">Fermer</button>');SHOWN=r;$('sx').onclick=shut};
 function exUI(k){const back=SHOWN,x=X[k],off=S.avoid.includes(k);dlg(`<h3 style="font-size:20px">${esc(x.n)}</h3><div class="chips" style="margin:8px 0 10px">${x.z.map(z=>`<span class="chip">${ZN[z]}</span>`).join('')}<span class="chip">${TY[x.ty]}</span></div>${FIGS.svg(k)}<ol class="tips">${x.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol><p class="note"><b>À éviter.</b> ${esc(x.err)}</p>${x.g?`<p class="note"><b>Matériel.</b> ${GEAR[x.g]}.</p>`:''}<div class="rw"><button class="b1" id="xg" style="flex:1">Le faire maintenant</button><button class="b2" id="xa">${off?'Remettre dans mes routines':'Ne plus me le proposer'}</button></div><button class="b2 full" id="dx" style="margin-top:8px">${back?'Retour à la routine':'Fermer'}</button>`);SHOWN=back;
- $('dx').onclick=()=>back?seeUI(back):shut();$('xg').onclick=()=>{const it=[{x:k,s:Math.max(30,x.s)}],r={k:'one',t:x.n,it,min:Math.max(1,Math.round(totS(it)/60)),why:''};shut();liveStart({r,q:flat(it),i:0,at:Date.now(),t0:Date.now(),pz:0,zs:{},dn:0})};
+ $('dx').onclick=()=>back?seeUI(back):shut();$('xg').onclick=()=>{const it=[{x:k,s:Math.max(30,x.s)}],r={k:'one',t:x.n,it,min:Math.max(1,Math.round(totS(it)/60)),why:''};shut();AS_USE('debut');liveStart({r,q:flat(it),i:0,at:Date.now(),t0:Date.now(),pz:0,zs:{},dn:0})};
  $('xa').onclick=()=>{S.avoid=off?S.avoid.filter(z=>z!==k):[...S.avoid,k];save();shut();render();toast(off?'Exercice remis dans tes routines':'Exercice écarté. Tu peux le remettre dans Profil.')}}
 
 /* ---------- flexibility test ---------- */
@@ -1229,7 +1229,7 @@ const wake=async()=>{try{if(L&&navigator.wakeLock&&document.visibilityState==='v
 const CUR='as_mobility_cur',keep=()=>{if(L)ls(CUR,{...L,u:USER&&USER.id||'',seen:Date.now()})},forget=()=>{REC=null;try{localStorage.removeItem(CUR)}catch(e){}};
 const rid=t0=>{const d=new Date(t0);return'mob-'+ds(d).replace(/-/g,'')+'-'+pad2(d.getHours())+pad2(d.getMinutes())+pad2(d.getSeconds())+'-'+Math.random().toString(36).slice(2,5)};
 const SIDE=['','côté droit','côté gauche'];
-const begin=r=>{if(!r||!r.it.length)return;shut();liveStart({r:{k:r.k,t:r.t,min:r.min},q:flat(r.it),i:0,at:Date.now(),t0:Date.now(),pz:0,zs:{},dn:0})};
+const begin=r=>{if(!r||!r.it.length)return;shut();AS_USE('debut');liveStart({r:{k:r.k,t:r.t,min:r.min},q:flat(r.it),i:0,at:Date.now(),t0:Date.now(),pz:0,zs:{},dn:0})};
 function liveStart(o){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}L=o;L.lb=0;L.hrk=ASHR.rec(()=>!!L&&!L.pz,L.hrk);$('live').hidden=false;document.body.classList.add('live');document.body.style.overflow='hidden';
  $('live').innerHTML=`<div class="in"><div class="lt"><span id="lvB"></span><span data-hrk data-hron hidden></span><button class="k vo" data-lk="voice" id="lvV"></button></div><div class="lbar"><i id="lvP"></i></div><div id="lvD"></div><div class="lh"><h2 id="lvH"></h2><p id="lvN"></p></div><button class="tap" id="tap" data-lk="pause"><span class="t1" id="t1"></span><span class="t2" id="t2"></span><span class="t4" id="t4"></span></button><div class="nx" id="lvX"></div><div class="lc2"><button class="k" data-lk="back">Précédent</button><button class="k" data-lk="end">Terminer</button><button class="k" data-lk="next">Suivant</button></div></div>`;
  wake();ASHR.paint();clearInterval(TM);TM=setInterval(tick,200);show();announce();draw();keep()}
@@ -1259,12 +1259,12 @@ function summary(R){const bil=ASBIL.raw(R.hrk,{sport:'mobility',calm:1,noLaps:1}
  dlg(`<form method="dialog" id="sf"><h3 style="font-size:22px">Bien joué !</h3><p class="why" style="margin-top:4px">${esc(R.r.t)}</p><div class="stats"><div><b>${fmtMin(got)}</b><span>durée</span></div><div><b>${ex.length}</b><span>exercice${ex.length>1?'s':''}</span></div>${R.hr&&R.hr.hr?`<div><b>${R.hr.hr}</b><span>cardio moyen</span></div>`:''}</div>${Z.length?`<div class="chips">${Z.slice(0,4).map(([z,s])=>`<span class="chip">${ZN[z]} · ${mmss(s)}</span>`).join('')}</div>`:''}${bilV({},bil)}
  <fieldset style="margin-top:14px"><legend style="font-size:15px">Comment te sens-tu ?</legend><div class="opts" style="grid-template-columns:repeat(3,1fr)">${rad('fe',1,'Plus souple','',true)}${rad('fe',2,'Pareil','',false)}${rad('fe',3,'Ça a tiré','',false)}</div></fieldset><div id="sfA" hidden><label class="f" style="margin-top:12px">Quel exercice écarter ?<select id="sfX"><option value="">Aucun</option>${ex.map(k=>`<option value="${k}">${esc(X[k].n)}</option>`).join('')}</select><small>Si une douleur reste, demande l’avis d’un professionnel de santé.</small></label></div><div class="rw"><button class="b2" value="x">Ne pas garder</button><button class="b1" value="ok" style="flex:1;white-space:nowrap;padding:0 8px">Enregistrer · +${xp} XP</button></div></form>`);
  $('sf').onchange=()=>$('sfA').hidden=$('sf').querySelector('input[name=fe]:checked').value!=='3';$('dlg').oncancel=e=>e.preventDefault();
- $('sf').onsubmit=e=>{$('dlg').oncancel=null;forget();if(!e.submitter||e.submitter.value!=='ok'){setTimeout(render);return toast('Routine non gardée')}const l0=lvOf(totXP()),fe=+$('sf').querySelector('input[name=fe]:checked').value,a=fe===3?$('sfX').value:'',r={id:rid(R.t0),date:ds(new Date(R.t0)),t:R.r.t,k:R.r.k,min:got,xp,fe,zs:R.zs,...(R.hr&&R.hr.hr?R.hr:{}),...(bil?{b:bil}:{})};if(a&&!S.avoid.includes(a))S.avoid=[...S.avoid,a];S.log.push(r);S.log.sort((p,q)=>p.id.localeCompare(q.id));save();setTimeout(()=>{render();const l1=lvOf(totXP());toast(l1>l0?'Niveau AS '+l1+' ! +'+xp+' XP':'+'+xp+' XP · routine enregistrée')})}}
-function logUI(id){const r=S.log.find(x=>x.id===id);if(!r)return;dlg(`<h3 style="font-size:20px">${esc(r.t)}</h3><p class="why" style="margin-top:4px">${esc(cap(fmtDay(r.date)))}${r.xp?' · +'+r.xp+' XP':''}</p><div class="stats">${[[fmtMin(r.min),'durée'],r.hr&&[r.hr,'cardio moyen']].filter(Boolean).map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><div class="chips">${Object.entries(r.zs||{}).map(([z,s])=>`<span class="chip">${ZN[z]||z} · ${mmss(s)}</span>`).join('')}</div>${bilV(r,r.b,b=>{r.b=b;if(b.x.hr){r.hr=b.x.hr;r.hrm=b.x.hrm||r.hrm}save();logUI(id);toast('Bilan complété avec ta montre')})}<div class="rw"><button class="b2" id="rD">Supprimer</button><button class="b1" id="rX" style="flex:1">Fermer</button></div>`);
+ $('sf').onsubmit=e=>{$('dlg').oncancel=null;forget();if(!e.submitter||e.submitter.value!=='ok'){setTimeout(render);return toast('Routine non gardée')}const l0=lvOf(totXP()),fe=+$('sf').querySelector('input[name=fe]:checked').value,a=fe===3?$('sfX').value:'',r={id:rid(R.t0),date:ds(new Date(R.t0)),t:R.r.t,k:R.r.k,min:got,xp,fe,zs:R.zs,...(R.hr&&R.hr.hr?R.hr:{}),...(bil?{b:bil}:{})};if(a&&!S.avoid.includes(a))S.avoid=[...S.avoid,a];AS_USE('fin');S.log.push(r);S.log.sort((p,q)=>p.id.localeCompare(q.id));save();setTimeout(()=>{render();const l1=lvOf(totXP());toast(l1>l0?'Niveau AS '+l1+' ! +'+xp+' XP':'+'+xp+' XP · routine enregistrée')})}}
+function logUI(id){const r=S.log.find(x=>x.id===id);if(!r)return;dlg(`<h3 style="font-size:20px">${esc(r.t)}</h3><p class="why" style="margin-top:4px">${esc(cap(fmtDay(r.date)))}${r.xp?' · +'+r.xp+' XP':''}</p><div class="stats">${[[fmtMin(r.min),'durée'],r.hr&&[r.hr,'cardio moyen']].filter(Boolean).map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><div class="chips">${Object.entries(r.zs||{}).map(([z,s])=>`<span class="chip">${ZN[z]||z} · ${mmss(s)}</span>`).join('')}</div>${bilV(r,r.b,b=>{r.b=b;if(b.x.hr){r.hr=b.x.hr;r.hrm=b.x.hrm||r.hrm}save();logUI(id);AS_USE('import');toast('Bilan complété avec ta montre')})}<div class="rw"><button class="b2" id="rD">Supprimer</button><button class="b1" id="rX" style="flex:1">Fermer</button></div>`);
  $('rX').onclick=shut;$('rD').onclick=()=>{dlg(`<h3 style="font-size:20px">Supprimer cette routine ?</h3><p class="why">${esc(r.t)}, ${esc(shortDay(r.date))}. Son XP est retirée. C’est définitif.</p><div class="rw"><button class="b2" id="qN">Garder</button><button class="b1" id="qY" style="flex:1">Supprimer</button></div>`);$('qN').onclick=()=>logUI(id);$('qY').onclick=()=>{S.log=S.log.filter(x=>x.id!==id);S.del[id]=Date.now();save();shut();render();toast('Routine supprimée')}}}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.lk)return liveKey(d.lk);if(d.v){shut();return go(d.v)}if(d.tab){TAB=d.tab;return render()}if(d.zf!==undefined){ZF=d.zf;return render()}if(d.x)return exUI(d.x);if(d.t)return testUI(d.t);if(d.sync)return pull();if(d.log)return logUI(d.log);
+ if(d.lk)return liveKey(d.lk);if(d.v){shut();return go(d.v)}if(d.tab){TAB=d.tab;return render()}if(d.zf!==undefined){ZF=d.zf;return render()}if(d.x)return exUI(d.x);if(d.t)return testUI(d.t);if(d.sync)return pull();if(d.log){AS_USE('bilan');return logUI(d.log)};
  if(d.ok){S.avoid=S.avoid.filter(k=>k!==d.ok);save();return render()}
  if(d.rec){const r=REC;REC=null;if(r.fin)return summary(r);const w=Date.now()-r.seen;r.at+=w;r.t0+=w;if(r.pz)r.pz+=w;r.fk='';return liveStart(r)}
  if(d.see)return seeUI(RT[d.see]);if(d.go)return begin(SHOWN&&SHOWN.k===d.go?SHOWN:RT[d.go])});
@@ -1348,6 +1348,32 @@ window.AS_AVIS={app:'mobility',name:'AS Mobility',cache:'as-mobility-',sb:()=>sb
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-avis]');if(!b)return;e.preventDefault();open()});
 })();
 /*END-AS-AVIS*/</script>
+<script>/*AS-USAGE*/
+window.AS_USAGE={app:'mobility',sb:()=>sb};
+/* AS Coaching · usage count, shared by every AS app (same code everywhere: edit as-usage.js, then run patch_usage.py).
+   Usage: window.AS_USAGE={app, sb} before this code, then AS_USE('plan') where something happens. Openings are counted here.
+   Signed in only. Sends the app and the action, never their content. Nothing is written on the device.
+   The database (portal repo, supabase/usages.sql) adds up per day and answers false when the person refused. */
+(function(){
+ const C=window.AS_USAGE,Q=[];let who='',off='',busy=false,hid=0,box=null;
+ const flush=async()=>{if(busy||!Q.length||!box)return;busy=true;
+  try{const r=await box.auth.getSession(),u=r.data&&r.data.session&&r.data.session.user;
+   if(!u||u.id===off)Q.length=0;
+   while(Q.length){const a=Q[0],{data,error,status}=await box.rpc('usage_ajout',{p_app:C.app,p_action:a});
+    if(error&&(navigator.onLine===false||!status))break; /* no network: kept until it is back, or the page is closed */
+    if(error||data===false){off=u.id;Q.length=0}else if(Q[0]===a)Q.shift()}}
+  catch(e){}finally{busy=false}};
+ window.AS_USE=a=>{if(Q.length<40)Q.push(a);flush()};
+ const enter=u=>{if(u===who)return;Q.length=0;who=u;if(u)setTimeout(()=>AS_USE('ouvre'),0)};
+ /* some apps create their client a little later */
+ let n=0;const wait=()=>{box=C.sb&&C.sb()||null;if(!box){if(n++<60)setTimeout(wait,1000);return}
+  box.auth.onAuthStateChange((e,s)=>{enter(s&&s.user?s.user.id:'')})};
+ wait();
+ addEventListener('online',flush);
+ /* an installed app stays open for days: back after half an hour is a new opening */
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>18e5&&who){hid=0;AS_USE('ouvre')}else flush()});
+})();
+/*END-AS-USAGE*/</script>
 <script>window.AS_INSTALL={name:'AS Mobility',key:'mobility',bottom:84};
 /* AS Coaching · install banner shared by every AS app.
    Shows "Installer" where the browser allows it (Android, Chrome, Edge) and the steps on iPhone/iPad.
